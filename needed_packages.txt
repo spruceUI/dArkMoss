@@ -86,6 +86,7 @@ rsync
 rustc
 samba
 sshpass
+libnss-myhostname
 systemd-timesyncd
 tar
 unzip

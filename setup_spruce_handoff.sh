@@ -204,6 +204,17 @@ if ! grep -q '^OS_VERSION=' Arkbuild/etc/os-release 2>/dev/null; then
   echo "OS_VERSION=\"${DARKMOSS_VERSION:-$BUILD_DATE}\"" | sudo tee -a Arkbuild/etc/os-release >/dev/null
 fi
 
+# spruce names the device (Settings > Network Settings > Device name). No
+# static /etc/hostname, which NetworkManager would put back and send with DHCP
+# in its place; NetworkManager leaves the hostname alone; and libnss-myhostname
+# resolves whatever name is current, so sudo does not complain about it.
+sudo rm -f Arkbuild/etc/hostname
+sudo mkdir -p Arkbuild/etc/NetworkManager/conf.d
+printf '[main]\nhostname-mode=none\n' | sudo tee Arkbuild/etc/NetworkManager/conf.d/spruce-hostname.conf >/dev/null
+if ! grep -q '^hosts:.*myhostname' Arkbuild/etc/nsswitch.conf; then
+  sudo sed -i 's/^hosts:\(\s*\)files/hosts:\1files myhostname/' Arkbuild/etc/nsswitch.conf
+fi
+
 # Boot trims, measured with systemd-analyze blame on the V10 and Miniloong:
 #   welcome-message  3.1-3.6 s, prints "Welcome to dArkOS" and sleeps
 #   networking, NetworkManager-wait-online, wifi_importer: ifupdown has no
