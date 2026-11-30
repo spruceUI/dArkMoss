@@ -7,7 +7,7 @@
 # Not the G350 or the A10 Mini: no charge screen at plug-in, installed or not. Not the RG353M: no unit
 # to test it on. Their frames stay. Not the E5 Plus: it has its own (scripts/e5plus/e5plus-offcharge.py).
 case "$UNIT" in
-  xumini|v10|miniloong|rgb30) CHARGE_MODE=y ;;
+  xumini|xu10|v10|miniloong|rgb30) CHARGE_MODE=y ;;
   *) CHARGE_MODE=n ;;
 esac
 
