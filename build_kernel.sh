@@ -14,7 +14,8 @@ if [ "$KERNEL_SERIES" == "5.10" ]; then
     *)          SCREEN_ROTATION="0" ;;
   esac
   # V10: the 5.10 tree's Powkiddy RGBV10 dts (same panel, buttons and no sticks as the
-  # OGA 1.1 dts it booted on 4.4). xumini: ours, patches/xumini/kernel-5.10.
+  # OGA 1.1 dts it booted on 4.4). xumini: ours, patches/xumini/kernel-5.10. xu10: ours too,
+  # the Mini M's plus its own values (patches/xu10/kernel-5.10), in place of the tree's XU10 dts.
   KERNEL_DTB="${CHIPSET}-${UNIT}-linux.dtb"
   [ "$UNIT" == "v10" ] && KERNEL_DTB="${CHIPSET}-rgbv10-linux.dtb"
   # Ubuntu's cross gcc by path: the Linaro 6.3 first on PATH stays with the 4.4 kernels.
@@ -86,11 +87,16 @@ done
 # in patches/<unit>/kernel-5.10.
 [ "$KERNEL_SERIES" == "5.10" ] && UNIT_PATCHES=n || UNIT_PATCHES=y
 if [ "$KERNEL_SERIES" == "5.10" ]; then
-  for fix in ../patches/${UNIT}/kernel-5.10/*.patch; do
-    [ -e "$fix" ] || continue
-    git apply -R --check "$fix" 2>/dev/null && continue
-    git apply "$fix"
-    verify_action
+  # XU10: its dts includes the Mini M's, so that unit's patches (dts, charger) come first.
+  PATCH_UNITS="$UNIT"
+  [ "$UNIT" == "xu10" ] && PATCH_UNITS="xumini xu10"
+  for patch_unit in $PATCH_UNITS; do
+    for fix in ../patches/${patch_unit}/kernel-5.10/*.patch; do
+      [ -e "$fix" ] || continue
+      git apply -R --check "$fix" 2>/dev/null && continue
+      git apply "$fix"
+      verify_action
+    done
   done
 fi
 case "$UNIT" in

@@ -28,6 +28,7 @@ case "$UNIT" in
   rg351p)    DMUPD_PLATFORM="RG351P" ;;
   xumini)    DMUPD_PLATFORM="XUMiniM" ;;
   e5plus)    DMUPD_PLATFORM="E5Plus" ;;
+  xu10)      DMUPD_PLATFORM="XU10" ;;
   *)         DMUPD_PLATFORM="" ;;
 esac
 

@@ -26,9 +26,9 @@ setenv fb_rotate \"${SCREEN_ROTATION}\"
 if test \"\${panel_node}\" = \"panel@1\"; then setenv dtb_name \"${CHIPSET}-a10mini-v4-linux.dtb\"; setenv fb_rotate \"2\"; fi
 "
 fi
-# G350, Mini M, V10, RG351P: with /boot/darkmoss-debug, kernel and systemd text on the panel instead of the logos
+# G350, Mini M, V10, RG351P, XU10: with /boot/darkmoss-debug, kernel and systemd text on the panel instead of the logos
 # (every bootlogo piece skips itself on darkmoss.debug).
-if [ "$UNIT" == "g350" ] || [ "$UNIT" == "xumini" ] || [ "$UNIT" == "v10" ] || [ "$UNIT" == "rg351p" ]; then
+if [ "$UNIT" == "g350" ] || [ "$UNIT" == "xumini" ] || [ "$UNIT" == "v10" ] || [ "$UNIT" == "rg351p" ] || [ "$UNIT" == "xu10" ]; then
   DEBUG_LINE='if test -e mmc 1:1 /darkmoss-debug; then setenv bootargs "${bootargs} console=tty0 loglevel=7 systemd.show_status=1 darkmoss.debug"; fi'
 else
   DEBUG_LINE=""
@@ -78,8 +78,9 @@ if [ "$UNIT" == "xumini" ]; then
   # Portrait panel: U-Boot copies the BMP as-is, so the G350's logo is turned 90 degrees
   # clockwise (make-logo.py 480 640 --rotate-cw), the same way as the kernel's fbcon=rotate:1.
   sudo cp logos/xumini/logo.bmp ${mountpoint}/logo.bmp
-elif [ "$UNIT" == "g350" ]; then
+elif [ "$UNIT" == "g350" ] || [ "$UNIT" == "xu10" ]; then
   # oakMOSS-style logo from logos/make-logo.py 640 480 (bootlogo.service also shows it).
+  # The XU10's panel is 640x480 landscape too, so it shares the G350's logos.
   sudo cp logos/g350/logo.bmp ${mountpoint}/logo.bmp
 elif [ "$UNIT" == "v10" ] || [ "$UNIT" == "rg351p" ]; then
   # 320x480 portrait panel booted with fbcon=rotate:3: logos/make-logo.py 320 480 --rotate-ccw.
@@ -93,6 +94,8 @@ if [ "$UNIT" == "g350" ] || [ "$UNIT" == "xumini" ] || [ "$UNIT" == "v10" ]; the
   sudo cp logos/${UNIT}/logo-firstboot.bmp ${mountpoint}/
 elif [ "$UNIT" == "rg351p" ]; then
   sudo cp logos/v10/logo-firstboot.bmp ${mountpoint}/
+elif [ "$UNIT" == "xu10" ]; then
+  sudo cp logos/g350/logo-firstboot.bmp ${mountpoint}/
 fi
 
 if [ -d "optional" ]; then
@@ -354,7 +357,7 @@ fi
 sudo chroot Arkbuild/ bash -c "systemctl set-default multi-user.target"
 if [[ "$UNIT" == "rgb10" ]]; then
   sudo cp device/rgb10/* Arkbuild/usr/local/bin/
-elif [[ "$UNIT" == "rg351mp" ]] || [[ "$UNIT" == "g350" ]] || [[ "$UNIT" == "a10mini" ]] || [[ "$UNIT" == "xumini" ]]; then
+elif [[ "$UNIT" == "rg351mp" ]] || [[ "$UNIT" == "g350" ]] || [[ "$UNIT" == "a10mini" ]] || [[ "$UNIT" == "xumini" ]] || [[ "$UNIT" == "xu10" ]]; then
   sudo cp device/rg351mp/*.sh Arkbuild/usr/local/bin/
   sudo cp device/rg351mp/*.py Arkbuild/usr/local/bin/
   sudo cp device/rg351mp/*.green Arkbuild/usr/local/bin/
@@ -378,7 +381,13 @@ elif [[ "$UNIT" == "rg351mp" ]] || [[ "$UNIT" == "g350" ]] || [[ "$UNIT" == "a10
     sudo chmod 777 Arkbuild/opt/system/"Change LED to Red.sh"
   fi
   sudo cp device/rg351mp/*.service Arkbuild/etc/systemd/system/
-  sudo chroot Arkbuild/ bash -c "systemctl enable 351mp batt_led"
+  # The XU10 has no gpio77 power LED: that pin is its joypad's amux-b line, so
+  # batt_led could never open it and restarted every 2 s.
+  if [[ "$UNIT" == "xu10" ]]; then
+    sudo chroot Arkbuild/ bash -c "systemctl enable 351mp"
+  else
+    sudo chroot Arkbuild/ bash -c "systemctl enable 351mp batt_led"
+  fi
 fi
 # RG351P: power LED on gpio77, same pin and polarity as AmberELEC's RG351P
 # battery.sh (out 0 green, out 1 red). Reuse the rg351mp batt_led service:
@@ -486,9 +495,9 @@ sudo cp scripts/boot_text.sh Arkbuild/usr/local/bin/
 sudo chmod 777 Arkbuild/usr/local/bin/boot_text.sh
 sudo cp scripts/welcome-message.service Arkbuild/etc/systemd/system/welcome-message.service
 sudo chroot Arkbuild/ bash -c "systemctl enable welcome-message"
-# G350, Mini M, V10, RG351P: the logo stays up instead of the welcome text, which would clear it. bootlogo.service
+# G350, Mini M, V10, RG351P, XU10: the logo stays up instead of the welcome text, which would clear it. bootlogo.service
 # redraws it once the console blanks U-Boot's (upstream's image-viewer logo.service is not built).
-if [ "$UNIT" == "g350" ] || [ "$UNIT" == "xumini" ] || [ "$UNIT" == "v10" ] || [ "$UNIT" == "rg351p" ]; then
+if [ "$UNIT" == "g350" ] || [ "$UNIT" == "xumini" ] || [ "$UNIT" == "v10" ] || [ "$UNIT" == "rg351p" ] || [ "$UNIT" == "xu10" ]; then
   sudo chroot Arkbuild/ bash -c "systemctl disable welcome-message"
   sudo cp scripts/bootlogo/bootlogo.py Arkbuild/usr/local/sbin/
   sudo chmod 0755 Arkbuild/usr/local/sbin/bootlogo.py
