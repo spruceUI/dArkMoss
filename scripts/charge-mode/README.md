@@ -48,10 +48,10 @@ read: their axis events are more than the shell can follow.
 
 Seen on hardware (2026-11-07): it works on the V10, RGB30, Miniloong and Mini M. The Miniloong
 ran every step, the unplug power-off included (`charger removed at 92%; powering off`). The XU10 ran it on
-2026-11-06, before the 3 s rule (two plug-in entries, `on=0x40`, and three warm reboots that skipped it), and
-with the rule on 2026-11-25: a charger start at 7.7 s (a normal boot's check returns at 4.8 s), dark and
-wake, Power, the unplug power-off (`charger removed at 78%; powering off`) and a reset key after a charger
-start, which booted normally (`no charger online`, at 8.9 s). The G350 and the
+its 5.10 kernel on 2026-12-01: a charger start at 8.3 s (a power-key boot's check returns at 5.4 s), dark and
+wake, Power, and the unplug power-off (`charger removed at 95%; powering off`); left on the charger overnight,
+it charged to 100 % and powered off when unplugged. A reset key after a charger start booted normally
+(`no charger online`) on its earlier 4.4 build (2026-11-25); not tried on 5.10. The G350 and the
 A10 Mini are left out: every boot they logged is `on=0x80` (the power key), and on 2026-11-19 neither
 showed a charge screen at plug-in with charge mode installed. The RG353M is left out too: there is no unit to test
 it on. Their frames stay.
