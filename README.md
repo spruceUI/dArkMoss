@@ -76,6 +76,7 @@ Units:
 | rg351p | Anbernic RG351P (RK3326) | `make rg351p` | `build_rg351p.sh` |
 | xumini | MagicX XU Mini M (RK3326) | `make xumini` | `build_xumini.sh` |
 | e5plus | GameMT E5 Plus (RK3566) | `make e5plus` | `build_e5plus.sh` |
+| xu10 | MagicX XU10 (RK3326) | `make xu10` | `build_xu10.sh` |
 
 Images are built on GitHub Actions, not locally. Under Actions:
 

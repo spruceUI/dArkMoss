@@ -22,7 +22,8 @@ the charger powers it off. It is oakMOSS's charge screen, ported from TwigUI-Nex
   `/var/log/darkmoss-charge.log`; an entry names the supply that was online.
 - `frames/<unit>/`: fb0's own bytes (XRGB8888) per 5 % level, plus `booting` (the unit's boot logo,
   drawn after Power) and `fb` (the size they were made for; another fb0 boots normally). A unit with
-  two panels has a set per fb0 width (`a10mini/w640`, `a10mini/w720` for the V4). Regenerate with
+  two panels has a set per fb0 width (`a10mini/w640`, `a10mini/w720` for the V4). `frames/xu10` is a
+  link to `g350`: the XU10 has the same 640x480 landscape panel and shares the G350's logos. Regenerate with
   `make-frames.py <unit>` (Pillow, DejaVu 2.37; unit names as build_<unit>.sh exports them). The screen is
   the SPRUCE theme's charging icons (`logos/charging/`, MainUI's charging animation: the tree lit a part at
   a time), the one for the nearest quarter of the level, centred at the theme's size on the background of
@@ -32,7 +33,7 @@ the charger powers it off. It is oakMOSS's charge screen, ported from TwigUI-Nex
   holds the opt-in list (every CI unit but the G350, the A10 Mini, the RG353M and the E5 Plus, which
   has its own charging screen, `scripts/e5plus/e5plus-offcharge.py`). Opted-in units also
   get `rockchip,uboot-charge-on = <0>`, so U-Boot's own animation does not run first: in BOOT's
-  `uboot.dtb` (Mini M), and in the resource partition's `rk-kernel.dtb` on RK3566 (the
+  `uboot.dtb` (Mini M, XU10), and in the resource partition's `rk-kernel.dtb` on RK3566 (the
   RGB30's cached RG503 resource is unpacked and repacked for it). The V10's U-Boot (u-boot-rk3326)
   takes the animation's dtb and pictures from the board's SPI flash, which no image writes, so its
   BOOT gets a `manufacture` file instead: with it, odroidgoa.c skips `charge_display()`. U-Boot's
@@ -46,7 +47,11 @@ Wake keys are the power key and every key-only input node. Joypads that also rep
 read: their axis events are more than the shell can follow.
 
 Seen on hardware (2026-11-07): it works on the V10, RGB30, Miniloong and Mini M. The Miniloong
-ran every step, the unplug power-off included (`charger removed at 92%; powering off`). The G350 and the
+ran every step, the unplug power-off included (`charger removed at 92%; powering off`). The XU10 ran it on
+its 5.10 kernel on 2026-12-01: a charger start at 8.3 s (a power-key boot's check returns at 5.4 s), dark and
+wake, Power, and the unplug power-off (`charger removed at 95%; powering off`); left on the charger overnight,
+it charged to 100 % and powered off when unplugged. A reset key after a charger start booted normally
+(`no charger online`) on its earlier 4.4 build (2026-11-25); not tried on 5.10. The G350 and the
 A10 Mini are left out: every boot they logged is `on=0x80` (the power key), and on 2026-11-19 neither
 showed a charge screen at plug-in with charge mode installed. The RG353M is left out too: there is no unit to test
 it on. Their frames stay.
