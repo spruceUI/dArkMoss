@@ -18,6 +18,7 @@ ffmpeg
 firmware-mediatek
 firmware-realtek
 fonts-noto-cjk
+gammastep
 git
 hostapd
 iw
